@@ -1,155 +1,163 @@
-﻿# First Java CRUD - REST API Extension
+﻿# TechStore-B - Cross-Application REST API Integration
 
 ## Student Information
 
-- Name: Imam Hossain
+- Student: Imam Hossain
 - Student ID: 73947
+- Assigned partner ID: 68899
 - University: Vistula University
-- Course: Team Project - IT
-- Version: 1.0.0
+- Implementation: Both applications were implemented and deployed by Imam Hossain for the integration demonstration.
+
+## Project Description
+
+TechStore is an electronics marketplace consisting of two independently deployed Spring Boot applications. Each application manages its own products using CRUD operations and retrieves external products from the other application's backend REST API.
+
+## Live Applications and Repositories
+
+| Application | Live marketplace | Repository |
+|---|---|---|
+| TechStore-A | [Open](https://techstore-a-rest-integration.onrender.com/marketplace) | [GitHub](https://github.com/vistula-team-project-73947/techstore-a-rest-integration) |
+| TechStore-B | [Open](https://techstore-b-rest-integration.onrender.com/marketplace) | [GitHub](https://github.com/vistula-team-project-73947/techstore-b-rest-integration) |
 
 ## Technologies
 
 - Java 21
 - Spring Boot
-- Spring Data JPA
-- H2 Database
-- Thymeleaf
 - Maven
+- Spring Data JPA and Hibernate
+- Thymeleaf
 - REST API and JSON
+- H2 for local development
+- Separate Neon PostgreSQL databases for deployment
+- Docker and Render
 
-## Running the Application
+## Architecture
+
+```mermaid
+flowchart LR
+    UA[Web Interface A] --> A[TechStore-A Backend]
+    UB[Web Interface B] --> B[TechStore-B Backend]
+    A --> DA[(PostgreSQL Database A)]
+    B --> DB[(PostgreSQL Database B)]
+    A -->|REST GET /api/products| B
+    B -->|REST GET /api/products| A
+```
+
+Both applications communicate through HTTP REST APIs. Neither application accesses the other application's database directly.
+
+## REST API Documentation
+
+Base URL: https://techstore-b-rest-integration.onrender.com
+
+| Method | Endpoint | Purpose | Expected status |
+|---|---|---|---|
+| GET | /api/products | Retrieve local products | 200 |
+| GET | /api/products/{id} | Retrieve one product | 200 |
+| POST | /api/products | Create a product | 201 |
+| PUT | /api/products/{id} | Update a product | 200 |
+| DELETE | /api/products/{id} | Delete a product | 204 |
+
+Example GET request:
+
+```http
+GET /api/products
+```
+
+Example JSON response:
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Wireless Headphones",
+    "category": "Accessories",
+    "price": 299.99,
+    "stock": 25
+  }
+]
+```
+
+Example POST request:
+
+```http
+POST /api/products
+Content-Type: application/json
+```
+
+```json
+{
+  "name": "USB Keyboard",
+  "category": "Accessories",
+  "price": 99.99,
+  "stock": 15
+}
+```
+
+The API creates a product and returns its generated ID and product details.
+
+## Local Setup
 
 Requirements: Java 21 and Git.
 
 Clone the repository:
 
-    git clone https://github.com/vistula-team-project-73947/First-Java-CRUD-REST.git
-    cd First-Java-CRUD-REST
+```bash
+git clone https://github.com/vistula-team-project-73947/techstore-b-rest-integration.git
+cd techstore-b-rest-integration
+```
 
-Start the application on Windows:
+Windows:
 
-    .\mvnw.cmd spring-boot:run
+```cmd
+mvnw.cmd spring-boot:run
+```
 
-Open http://localhost:8080/
+Linux/macOS:
 
-## REST API Endpoints
+```bash
+./mvnw spring-boot:run
+```
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/students | Get all students |
-| GET | /api/students/{id} | Get student by ID |
-| POST | /api/students | Create student |
-| PUT | /api/students/{id} | Update student |
-| DELETE | /api/students/{id} | Delete student |
-| GET | /api/students?name=John | Filter by name |
-| GET | /api/students/statistics | Get student statistics |
-| GET | /api/info | Application information |
+Open the marketplace at:
 
-## Example Requests
+http://localhost:8081/marketplace
 
-Get all students:
+Run both applications simultaneously to test the integration.
 
-    curl http://localhost:8080/api/students
+## Deployment Configuration
 
-Filter students:
+The applications are deployed separately using Docker on Render.
 
-    curl "http://localhost:8080/api/students?name=John"
+Environment variables:
 
-Create a student using POST /api/students with JSON:
+- PORT
+- DATABASE_JDBC_URL
+- DATABASE_USERNAME
+- DATABASE_PASSWORD
+- PARTNER_API_BASE_URL
 
-    {
-      "name": "John Smith",
-      "email": "john@example.com",
-      "course": "Computer Science"
-    }
+Database credentials are stored outside the repository.
 
-Update a student using PUT /api/students/{id}
-with the updated JSON body.
+## Failure Handling
 
-Delete a student:
+If the external API is temporarily unavailable, the application displays a warning and continues to provide local product management.
 
-    curl -X DELETE http://localhost:8080/api/students/1
+Free hosting may introduce cold-start delays after inactivity.
 
-## Student Statistics Endpoint
+## Integration Testing
 
-Method and URL:
+- Local product API tested.
+- Separate local and cloud databases configured.
+- Bidirectional integration verified on localhost.
+- Both public marketplaces verified displaying local and external products.
+- External API unavailability tested locally.
 
-    GET /api/students/statistics
+## Screenshots
 
-Sample response:
+### TechStore-A Marketplace
 
-    {
-      "totalStudents": 10,
-      "contributorStudentId": "68899"
-    }
+![TechStore-A](docs/marketplace-a.png)
 
-`totalStudents` is calculated at request time with the
-`count()` method of `StudentRepository`, so it always reflects
-the real number of rows in the H2 database and never a
-hardcoded value. `contributorStudentId` returns the Student ID
-of the partner who implemented this endpoint.
+### TechStore-B Marketplace
 
-Example request:
-
-    curl http://localhost:8080/api/students/statistics
-
-## HTTP Status Codes
-
-- 200 OK
-- 201 Created
-- 204 No Content
-- 400 Bad Request
-- 404 Not Found
-
-## Architecture
-
-The graphical interface and REST controller use the
-same StudentRepository and H2 database.
-
-## Testing
-
-The CRUD operations, name filtering, application
-information and HTTP error responses were tested locally
-using PowerShell and curl.
-
-Screenshots are stored in the doc directory.
-
-## Team Collaboration
-
-Partner: Muhammadjon Negmatov, Student ID 68899.
-
-Contribution of Muhammadjon Negmatov (68899):
-
-- Implemented the `GET /api/students/statistics` endpoint
-  in `StudentRestController`.
-- `totalStudents` is computed from the database through
-  `StudentRepository.count()`, with `contributorStudentId`
-  fixed to `68899`.
-- Added `StudentRestControllerTest` covering HTTP 200,
-  the contributor Student ID, the dynamic database count
-  and the empty-database case.
-- Documented the endpoint in this README.
-- Work delivered on branch `feature/student-statistics-68899`.
-
-### Pull Requests
-
-- Partner contribution (merged):
-  https://github.com/vistula-team-project-73947/First-Java-CRUD-REST/pull/1
-
-- Reciprocal contribution: Pending because the partner
-  has not made a Java REST extension repository available.
-
-## Automated Test Results
-
-Run the tests using:
-
-    .\mvnw.cmd test
-
-Results:
-- Tests run: 5
-- Failures: 0
-- Errors: 0
-- Skipped: 0
-- Build: SUCCESS
-
+![TechStore-B](docs/marketplace-b.png)
